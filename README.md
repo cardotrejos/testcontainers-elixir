@@ -77,6 +77,50 @@ config =
 {:ok, container} = Testcontainers.start_container(config)
 ```
 
+### MiniStack (AWS emulator)
+
+You can run [MiniStack](https://github.com/ministackorg/ministack) as a predefined container and use it directly with `ExAws`:
+
+```elixir
+{:ok, _} = Testcontainers.start_link()
+
+config = Testcontainers.MinistackContainer.new()
+{:ok, ministack} = Testcontainers.start_container(config)
+
+conn_opts = Testcontainers.MinistackContainer.connection_opts(ministack)
+
+{:ok, _} =
+  ExAws.S3.put_bucket("my-bucket", "")
+  |> ExAws.request(conn_opts)
+```
+
+For ExUnit tests, the container macro keeps the setup tight:
+
+```elixir
+import Testcontainers.ExUnit
+
+container(:ministack, Testcontainers.MinistackContainer.new(), shared: true)
+
+test "creates buckets through MiniStack", %{ministack: ministack} do
+  conn_opts = Testcontainers.MinistackContainer.connection_opts(ministack)
+
+  {:ok, _} =
+    ExAws.S3.put_bucket("my-bucket", "")
+    |> ExAws.request(conn_opts)
+end
+```
+
+You can also customize the region and enable Docker-backed MiniStack features:
+
+```elixir
+config =
+  Testcontainers.MinistackContainer.new()
+  |> Testcontainers.MinistackContainer.with_region("eu-west-1")
+  |> Testcontainers.MinistackContainer.with_docker_socket(true)
+```
+
+Mounting Docker socket is only needed for MiniStack features that launch real infrastructure containers, such as RDS/ECS/Lambda container execution.
+
 ### ExUnit tests
 
 Given you have added Testcontainers.start_link() to test_helper.exs:
