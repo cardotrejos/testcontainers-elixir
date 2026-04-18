@@ -140,7 +140,6 @@ defmodule Testcontainers.MinistackContainer do
     gateway_port =
       case container.environment[:GATEWAY_PORT] do
         nil -> @default_port
-        port when is_integer(port) -> port
         port when is_binary(port) -> String.to_integer(port)
       end
 
@@ -163,8 +162,8 @@ defmodule Testcontainers.MinistackContainer do
       scheme: "http://",
       host: Testcontainers.get_host(container),
       region: container.environment[:MINISTACK_REGION] || default_region(),
-      access_key_id: container.environment[:AWS_ACCESS_KEY_ID],
-      secret_access_key: container.environment[:AWS_SECRET_ACCESS_KEY]
+      access_key_id: container.environment[:AWS_ACCESS_KEY_ID] || default_access_key_id(),
+      secret_access_key: container.environment[:AWS_SECRET_ACCESS_KEY] || default_secret_access_key()
     ]
   end
 
